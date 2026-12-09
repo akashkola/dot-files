@@ -1,7 +1,7 @@
 (setq custom-file "/home/akash/.emacs.d/emacs.custom.el")
 (load custom-file)
 
-; (add-to-list 'default-frame-alist `(font . "Iosevka-20"))
+(add-to-list 'default-frame-alist `(font . "Iosevka-20"))
 
 (tool-bar-mode -1)
 (menu-bar-mode -1)
@@ -23,6 +23,28 @@
   (setq auto-save-file-name-transforms
         `((".*" ,auto-save-dir t))))
 
+
+(use-package vertico
+  :ensure t
+  :config
+  (vertico-mode 1))
+
+(use-package marginalia
+  :ensure t
+  :config
+  (marginalia-mode 1))
+
+(use-package savehist
+  :ensure nil
+  :config
+  (savehist-mode 1))
+
+(use-package orderless
+  :ensure t
+  :config
+  (setq completion-styles '(orderless basic))
+  (setq completion-category-defaults nil))
+  
 
 (use-package "gruber-darker-theme"
   :ensure t)
