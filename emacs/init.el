@@ -1,5 +1,11 @@
-(setq custom-file "/home/akash/.emacs.d/emacs.custom.el")
+(setq custom-file (locate-user-emacs-file "emacs.custom.el"))
 (load custom-file)
+
+;; PACKAGES (must come before any use-package :ensure t)
+(require 'package)
+(add-to-list 'package-archives
+             '("melpa" . "https://melpa.org/packages/") t)
+(package-initialize)
 
 (add-to-list 'default-frame-alist `(font . "Iosevka-20"))
 
@@ -11,7 +17,6 @@
 (setq display-line-numbers-type 'relative)
 (setq inhibit-startup-screen t)
 
-
 (let ((backup-dir (expand-file-name "backups/" user-emacs-directory))
       (auto-save-dir (expand-file-name "auto-save/" user-emacs-directory)))
   (make-directory backup-dir t)
@@ -22,7 +27,6 @@
 
   (setq auto-save-file-name-transforms
         `((".*" ,auto-save-dir t))))
-
 
 (use-package vertico
   :ensure t
@@ -44,15 +48,14 @@
   :config
   (setq completion-styles '(orderless basic))
   (setq completion-category-defaults nil))
-  
 
-(use-package "gruber-darker-theme"
+(use-package gruber-darker-theme
+  :ensure t
+  :config
+  (load-theme 'gruber-darker t))
+
+(use-package multiple-cursors
   :ensure t)
-
-(use-package "multiple-cursors"
-  :ensure t)
-
-(load-theme 'gruber-darker 1)
 
 ;; AUTO COMPLETION
 
@@ -76,77 +79,8 @@
   ;; Point Eglot to `ty` instead of pyright/pylsp
   (add-to-list 'eglot-server-programs
                '((python-mode python-ts-mode) . ("ty" "server"))))
-
-
-
-(setq custom-file "/home/akash/.emacs.d/emacs.custom.el")
-(load custom-file)
-
-; (add-to-list 'default-frame-alist `(font . "Iosevka-20"))
-
-(tool-bar-mode -1)
-(menu-bar-mode -1)
-(scroll-bar-mode -1)
-(column-number-mode 1)
-(global-display-line-numbers-mode 1)
-(setq display-line-numbers-type 'relative)
-(setq inhibit-startup-screen t)
-
-
-(let ((backup-dir (expand-file-name "backups/" user-emacs-directory))
-      (auto-save-dir (expand-file-name "auto-save/" user-emacs-directory)))
-  (make-directory backup-dir t)
-  (make-directory auto-save-dir t)
-
-  (setq backup-directory-alist
-        `(("." . ,backup-dir)))
-
-  (setq auto-save-file-name-transforms
-        `((".*" ,auto-save-dir t))))
-
-
-(use-package "gruber-darker-theme"
-  :ensure t)
-
-(use-package "multiple-cursors"
-  :ensure t)
-
-(load-theme 'gruber-darker 1)
-
-;; AUTO COMPLETION
-
-;; 1. Auto-completion popup UI (Corfu)
-(use-package corfu
-  :ensure t
-  :custom
-  (corfu-auto t)                 ;; Enable automatic popup completion
-  (corfu-auto-delay 0.05)        ;; Fast popup delay
-  (corfu-auto-prefix 1)          ;; Trigger after 1 character
-  (corfu-cycle t)                ;; Allow cycling through candidates
-  :init
-  (global-corfu-mode))
-
-;; 2. Built-in LSP client (Eglot) with ty
-(use-package eglot
-  :ensure nil                    ;; Built-in on Emacs 29+
-  :hook ((python-mode . eglot-ensure)
-         (python-ts-mode . eglot-ensure))
-  :config
-  ;; Point Eglot to `ty` instead of pyright/pylsp
-  (add-to-list 'eglot-server-programs
-               '((python-mode python-ts-mode) . ("ty" "server"))))
-
-
-(require 'package)
-
-(add-to-list 'package-archives
-             '("melpa" . "https://melpa.org/packages/") t)
-
-(package-initialize)
-
 
 ;; PYTHON TESTING
-
 
 (use-package python-pytest
   :ensure t
@@ -156,10 +90,7 @@
   :bind
   ("C-c t" . python-pytest-dispatch))
 
-
 ;; PYTHON DEBUGGING
-
-
 
 (use-package dape
   :ensure t
@@ -183,3 +114,24 @@
   ("<f11>" . dape-step-in)
   ("S-<f11>" . dape-step-out)
   ("S-<f5>" . dape-quit))
+
+;; TERMINAL
+
+(use-package ghostel
+  :ensure t
+  :hook
+  (ghostel-mode . (lambda () (display-line-numbers-mode -1))))
+
+(use-package claude-code-ide
+  :vc (:url "https://github.com/manzaltu/claude-code-ide.el"
+       :rev :newest)
+  :bind ("C-c C-'" . claude-code-ide-menu)
+  :config
+  (setq claude-code-ide-terminal-backend 'ghostel)
+  ;; Open Claude Code as a regular buffer in the current (main) window
+  ;; instead of a dedicated side window.
+  (setq claude-code-ide-use-side-window nil)
+  (add-to-list 'display-buffer-alist
+               '("\\`\\*claude-code\\["
+                 (display-buffer-same-window)))
+  (claude-code-ide-emacs-tools-setup))
