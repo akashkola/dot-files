@@ -135,3 +135,8 @@
                '("\\`\\*claude-code\\["
                  (display-buffer-same-window)))
   (claude-code-ide-emacs-tools-setup))
+
+;; WINDOWS
+
+;; C-c <left> restores the previous window layout, e.g. after C-x 1.
+(winner-mode 1)
