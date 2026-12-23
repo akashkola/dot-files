@@ -25,6 +25,13 @@ Do not explain from the code alone. Look at what surrounds it:
 
 Read existing outputs instead of re-running something that writes files. Never run anything that overwrites, deletes or sends data just to inspect it. Check what exists first.
 
+### Read fully, and report each file as you go
+
+- **Read every line before you propose a plan or explain.** This covers every file whose behaviour you will describe: the target, its scripts, the helpers they import, schemas, config and tests. First list those files with their line counts (`wc -l`).
+- **Report one file at a time, as you finish it,** in a short message before opening the next: `path: lines 1-N of N read`, then one line on what it does.
+- **Say what you do not understand.** After each file, name any lines whose purpose or effect you are not sure of, with line numbers. If there are none, say "no unclear lines". Do not claim to understand a line you have only seen.
+- **Never call a partial read a full one.** For a search result, `head`, a line range or truncated output, give the exact range and say what was left unread. Large data files may be sampled; say that they were.
+
 ## 3. Evidence rule (non-negotiable)
 
 Every factual claim carries one of:
@@ -57,6 +64,8 @@ When code and its surroundings disagree (a prompt says one thing and the code an
 6. **The result:** its real shape with a real example, and what the consumer does with it.
 7. **Open points:** what you could not verify, and what to check next.
 
+**Go top-down, in execution order.** Start from the main flow (the entry point, or the command sequence if there is no single entry point). Explain each function, block or file at the step where the flow calls it, and follow it down from there. Do not tour the files or helpers first and come to the main flow afterwards. Name the file at every step.
+
 For a long target, go chunk by chunk and say what comes next.
 
 ## 6. Examples
@@ -86,6 +95,7 @@ For a long target, go chunk by chunk and say what comes next.
 ## 9. Before you send
 
 - Does the first sentence answer what was asked?
+- Did I read every line of each file I describe, and report each one with its line range?
 - Is every claim cited or labelled (inference)?
 - Is every word I coined, and every stage name, defined and tied back to the source?
 - Does each rule say where its effect lives?
