@@ -78,7 +78,30 @@
   :config
   ;; Point Eglot to `ty` instead of pyright/pylsp
   (add-to-list 'eglot-server-programs
-               '((python-mode python-ts-mode) . ("ty" "server"))))
+               '((python-mode python-ts-mode) . ("ty" "server")))
+  ;; rust-analyzer, using clippy instead of `cargo check` for diagnostics
+  (add-to-list 'eglot-server-programs
+               '((rust-ts-mode rust-mode) .
+                 ("rust-analyzer" :initializationOptions
+                  (:check (:command "clippy"))))))
+
+;; RUST
+
+;; Make sure Emacs can find cargo, rustc and rust-analyzer
+(let ((cargo-bin (expand-file-name "~/.cargo/bin")))
+  (add-to-list 'exec-path cargo-bin)
+  (setenv "PATH" (concat cargo-bin ":" (getenv "PATH"))))
+
+;; Tree-sitter grammar (install once: M-x treesit-install-language-grammar RET rust)
+(add-to-list 'treesit-language-source-alist
+             '(rust "https://github.com/tree-sitter/tree-sitter-rust"))
+
+(use-package rust-ts-mode
+  :ensure nil                    ;; Built-in on Emacs 29+
+  :mode "\\.rs\\'"
+  :hook ((rust-ts-mode . eglot-ensure)
+         (rust-ts-mode . (lambda ()
+                           (add-hook 'before-save-hook #'eglot-format-buffer nil t)))))
 
 ;; PYTHON TESTING
 
