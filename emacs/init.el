@@ -93,8 +93,9 @@
   (setenv "PATH" (concat cargo-bin ":" (getenv "PATH"))))
 
 ;; Tree-sitter grammar (install once: M-x treesit-install-language-grammar RET rust)
-(add-to-list 'treesit-language-source-alist
-             '(rust "https://github.com/tree-sitter/tree-sitter-rust"))
+(with-eval-after-load 'treesit
+  (add-to-list 'treesit-language-source-alist
+               '(rust "https://github.com/tree-sitter/tree-sitter-rust")))
 
 (use-package rust-ts-mode
   :ensure nil                    ;; Built-in on Emacs 29+
