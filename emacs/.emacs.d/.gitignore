@@ -1,0 +1,7 @@
+# Emacs runtime files, created by Emacs itself
+elpa/
+eln-cache/
+var/
+custom.el
+transient/
+auto-save-list/
